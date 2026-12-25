@@ -1,0 +1,24 @@
+name: Daily notes
+
+on:
+  schedule:
+    - cron: "17 1,4,7,10,13,16,19,22 * * *"   # 8 runs a day, ~3-7 PRs each (~40/day)
+  workflow_dispatch:
+
+concurrency:
+  group: daily-notes
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait a random few minutes
+        run: sleep $((RANDOM % 900))
+      - name: Notes, reviews and PRs
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "PR_TOKEN secret missing"; exit 0; fi
+          bash .github/scripts/daily.sh
